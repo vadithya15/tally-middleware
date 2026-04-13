@@ -84,7 +84,7 @@ app.use(errorHandler);
 // ─────────────────────────────────────────
 //  Start Server
 // ─────────────────────────────────────────
-const server = app.listen(config.port, () => {
+const server = app.listen(config.port,'0.0.0.0', () => {
   logger.info(`Tally Middleware listening on port ${config.port}`);
   logger.info(`Tally target → ${config.tally.baseUrl}`);
   logger.info(`API Key auth → ${config.auth.apiKey ? 'ENABLED' : 'DISABLED (dev mode)'}`);
