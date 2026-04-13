@@ -1,0 +1,557 @@
+{
+  "info": {
+    "name": "Tally Middleware",
+    "_postman_id": "tally-middleware-collection-v1",
+    "description": "REST API collection for the Tally Middleware service.\n\nSet the collection variables before running:\n- `baseUrl`  → e.g. http://localhost:3000\n- `apiKey`   → value matching API_KEY in your .env\n- `company`  → your Tally company name (optional)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "CHANGE_ME_TO_A_STRONG_SECRET",
+      "type": "string"
+    },
+    {
+      "key": "company",
+      "value": "",
+      "type": "string",
+      "description": "Leave empty to use the currently active Tally company"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & Diagnostics",
+      "item": [
+        {
+          "name": "Middleware Health (no auth)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Check that the middleware process itself is running. No X-API-Key required."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Tally middleware is running\",\n  \"timestamp\": \"2026-04-07T00:00:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tally Ping",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tally/ping",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tally", "ping"]
+            },
+            "description": "Verify that Tally ERP is reachable on localhost:9000 from within the VM."
+          },
+          "response": [
+            {
+              "name": "200 Reachable",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"reachable\": true,\n  \"message\": \"Tally is reachable\"\n}"
+            },
+            {
+              "name": "503 Unreachable",
+              "status": "Service Unavailable",
+              "code": 503,
+              "body": "{\n  \"success\": false,\n  \"reachable\": false,\n  \"message\": \"connect ECONNREFUSED 127.0.0.1:9000\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Companies",
+      "item": [
+        {
+          "name": "List Companies",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/companies",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "companies"]
+            },
+            "description": "Returns all companies currently open in Tally."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"data\": [\n    { \"NAME\": \"My Company\" }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ledgers",
+      "item": [
+        {
+          "name": "Get All Ledgers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ledgers?company={{company}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ledgers"],
+              "query": [
+                {
+                  "key": "company",
+                  "value": "{{company}}",
+                  "description": "Optional – override the default company"
+                }
+              ]
+            },
+            "description": "Fetch all ledgers from Tally."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"count\": 2,\n  \"data\": [\n    {\n      \"NAME\": \"Cash\",\n      \"PARENT\": \"Cash-in-Hand\",\n      \"OPENINGBALANCE\": 0,\n      \"CLOSINGBALANCE\": 12500\n    },\n    {\n      \"NAME\": \"ABC Traders\",\n      \"PARENT\": \"Sundry Debtors\",\n      \"OPENINGBALANCE\": 5000,\n      \"CLOSINGBALANCE\": 10900\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create / Alter Ledger",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ABC Traders\",\n  \"parent\": \"Sundry Debtors\",\n  \"openingBalance\": 5000,\n  \"creditLimitAmount\": 10000,\n  \"address\": \"123 Main Street, Chennai\",\n  \"company\": \"\"\n}",
+              "options": {
+                "raw": { "language": "json" }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ledgers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ledgers"]
+            },
+            "description": "Create a new ledger or alter an existing one in Tally.\n\n**Required fields:** `name`, `parent`"
+          },
+          "response": [
+            {
+              "name": "200 Created",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"created\": 1,\n  \"altered\": 0,\n  \"deleted\": 0,\n  \"errors\": 0,\n  \"message\": \"\"\n}"
+            },
+            {
+              "name": "400 Validation Error",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"success\": false,\n  \"error\": \"Fields \\\"name\\\" and \\\"parent\\\" are required\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stock Items",
+      "item": [
+        {
+          "name": "Get All Stock Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stock?company={{company}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "stock"],
+              "query": [
+                {
+                  "key": "company",
+                  "value": "{{company}}",
+                  "description": "Optional"
+                }
+              ]
+            },
+            "description": "Fetch all stock items from Tally."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"data\": [\n    {\n      \"NAME\": \"Widget A\",\n      \"PARENT\": \"All Items\",\n      \"BASEUNITS\": \"Nos\",\n      \"CLOSINGBALANCE\": 100,\n      \"CLOSINGRATE\": 25.5,\n      \"CLOSINGVALUE\": 2550\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create / Alter Stock Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Widget A\",\n  \"parent\": \"All Items\",\n  \"category\": \"Components\",\n  \"baseUnits\": \"Nos\",\n  \"openingBalance\": 100,\n  \"openingRate\": 25.50,\n  \"company\": \"\"\n}",
+              "options": {
+                "raw": { "language": "json" }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/stock",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "stock"]
+            },
+            "description": "Create a new stock item or alter an existing one.\n\n**Required field:** `name`"
+          },
+          "response": [
+            {
+              "name": "200 Created",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"created\": 1,\n  \"altered\": 0,\n  \"deleted\": 0,\n  \"errors\": 0,\n  \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vouchers",
+      "item": [
+        {
+          "name": "Get Vouchers (by date range)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vouchers?fromDate=2026-04-01&toDate=2026-04-30&voucherType=Sales&company={{company}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vouchers"],
+              "query": [
+                {
+                  "key": "fromDate",
+                  "value": "2026-04-01",
+                  "description": "YYYY-MM-DD or YYYYMMDD (required)"
+                },
+                {
+                  "key": "toDate",
+                  "value": "2026-04-30",
+                  "description": "YYYY-MM-DD or YYYYMMDD (required)"
+                },
+                {
+                  "key": "voucherType",
+                  "value": "Sales",
+                  "description": "Optional: Sales | Purchase | Payment | Receipt | Journal"
+                },
+                {
+                  "key": "company",
+                  "value": "{{company}}",
+                  "description": "Optional"
+                }
+              ]
+            },
+            "description": "Retrieve vouchers within a date range. Filter by voucher type optionally."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"data\": [\n    {\n      \"DATE\": \"20260407\",\n      \"VOUCHERTYPENAME\": \"Sales\",\n      \"VOUCHERNUMBER\": \"INV-001\",\n      \"PARTYLEDGERNAME\": \"ABC Traders\",\n      \"AMOUNT\": -5900,\n      \"NARRATION\": \"Sale of goods\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Missing date params",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"success\": false,\n  \"error\": \"Query params \\\"fromDate\\\" and \\\"toDate\\\" are required (YYYYMMDD)\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Sales Voucher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voucherType\": \"Sales\",\n  \"date\": \"2026-04-07\",\n  \"refNumber\": \"INV-001\",\n  \"narration\": \"Sale of goods\",\n  \"partyLedger\": \"ABC Traders\",\n  \"ledgerEntries\": [\n    { \"ledger\": \"ABC Traders\",   \"amount\": 5900, \"isDr\": false },\n    { \"ledger\": \"Sales Account\", \"amount\": 5000, \"isDr\": true  },\n    { \"ledger\": \"CGST @9%\",      \"amount\":  450, \"isDr\": true  },\n    { \"ledger\": \"SGST @9%\",      \"amount\":  450, \"isDr\": true  }\n  ],\n  \"company\": \"\"\n}",
+              "options": {
+                "raw": { "language": "json" }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vouchers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vouchers"]
+            },
+            "description": "Create a Sales voucher.\n\n`isDr: true` = Debit side, `isDr: false` = Credit side.\n\nThe ledger entries must balance (sum of Dr = sum of Cr)."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"created\": 1,\n  \"altered\": 0,\n  \"deleted\": 0,\n  \"errors\": 0,\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Purchase Voucher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voucherType\": \"Purchase\",\n  \"date\": \"2026-04-07\",\n  \"refNumber\": \"PO-001\",\n  \"narration\": \"Purchase of raw materials\",\n  \"partyLedger\": \"XYZ Suppliers\",\n  \"ledgerEntries\": [\n    { \"ledger\": \"XYZ Suppliers\",      \"amount\": 11800, \"isDr\": true  },\n    { \"ledger\": \"Purchase Account\",   \"amount\": 10000, \"isDr\": false },\n    { \"ledger\": \"Input CGST @9%\",     \"amount\":   900, \"isDr\": false },\n    { \"ledger\": \"Input SGST @9%\",     \"amount\":   900, \"isDr\": false }\n  ],\n  \"company\": \"\"\n}",
+              "options": {
+                "raw": { "language": "json" }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vouchers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vouchers"]
+            },
+            "description": "Create a Purchase voucher."
+          }
+        },
+        {
+          "name": "Create Payment Voucher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voucherType\": \"Payment\",\n  \"date\": \"2026-04-07\",\n  \"refNumber\": \"PAY-001\",\n  \"narration\": \"Payment to XYZ Suppliers\",\n  \"partyLedger\": \"XYZ Suppliers\",\n  \"ledgerEntries\": [\n    { \"ledger\": \"XYZ Suppliers\", \"amount\": 11800, \"isDr\": false },\n    { \"ledger\": \"Bank Account\",  \"amount\": 11800, \"isDr\": true  }\n  ],\n  \"company\": \"\"\n}",
+              "options": {
+                "raw": { "language": "json" }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vouchers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vouchers"]
+            },
+            "description": "Create a Payment voucher (Bank/Cash payment to a party)."
+          }
+        },
+        {
+          "name": "Create Receipt Voucher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voucherType\": \"Receipt\",\n  \"date\": \"2026-04-07\",\n  \"refNumber\": \"REC-001\",\n  \"narration\": \"Receipt from ABC Traders\",\n  \"partyLedger\": \"ABC Traders\",\n  \"ledgerEntries\": [\n    { \"ledger\": \"Bank Account\",  \"amount\": 5900, \"isDr\": false },\n    { \"ledger\": \"ABC Traders\",   \"amount\": 5900, \"isDr\": true  }\n  ],\n  \"company\": \"\"\n}",
+              "options": {
+                "raw": { "language": "json" }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vouchers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vouchers"]
+            },
+            "description": "Create a Receipt voucher (money received from a party)."
+          }
+        },
+        {
+          "name": "Create Journal Voucher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voucherType\": \"Journal\",\n  \"date\": \"2026-04-07\",\n  \"refNumber\": \"JV-001\",\n  \"narration\": \"Depreciation entry\",\n  \"partyLedger\": \"\",\n  \"ledgerEntries\": [\n    { \"ledger\": \"Depreciation Account\", \"amount\": 2000, \"isDr\": true  },\n    { \"ledger\": \"Fixed Assets\",         \"amount\": 2000, \"isDr\": false }\n  ],\n  \"company\": \"\"\n}",
+              "options": {
+                "raw": { "language": "json" }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vouchers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vouchers"]
+            },
+            "description": "Create a Journal voucher for adjustment/correction entries."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Cases",
+      "item": [
+        {
+          "name": "401 – Missing API Key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ledgers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ledgers"]
+            },
+            "description": "Calling a protected route without the X-API-Key header should return 401."
+          },
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "status": "Unauthorized",
+              "code": 401,
+              "body": "{\n  \"success\": false,\n  \"error\": \"Unauthorized: invalid or missing X-API-Key header\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "404 – Unknown Route",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/does-not-exist",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "does-not-exist"]
+            },
+            "description": "Should return 404 with a descriptive message."
+          },
+          "response": [
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"success\": false,\n  \"error\": \"Route not found: GET /api/does-not-exist\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
