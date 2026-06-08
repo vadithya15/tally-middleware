@@ -1,7 +1,6 @@
 'use strict';
 
 const tallyService = require('../services/tallyService');
-const config = require('../config');
 
 /**
  * GET /api/vouchers
@@ -13,7 +12,7 @@ const config = require('../config');
  */
 async function getVouchers(req, res, next) {
   try {
-    const { fromDate, toDate, voucherType = '', company } = req.query;
+    const { fromDate, toDate, voucherType = '' } = req.query;
 
     if (!fromDate || !toDate) {
       return res.status(400).json({
@@ -26,7 +25,7 @@ async function getVouchers(req, res, next) {
     const from = fromDate.replace(/-/g, '');
     const to = toDate.replace(/-/g, '');
 
-    const companyName = company || config.tally.companyName;
+    const companyName = req.companyName;
     const data = await tallyService.getVouchers(from, to, voucherType, companyName);
     res.json({ success: true, count: data.length, data });
   } catch (err) {
@@ -63,7 +62,7 @@ async function createVoucher(req, res, next) {
       });
     }
 
-    const companyName = company || config.tally.companyName;
+    const companyName = req.companyName;
     const result = await tallyService.createVoucher(voucherData, companyName);
     res.status(result.success ? 201 : 422).json(result);
   } catch (err) {

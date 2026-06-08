@@ -10,7 +10,7 @@ const config = require('../config');
  */
 async function getStockItems(req, res, next) {
   try {
-    const company = req.query.company || config.tally.companyName;
+    const company = req.companyName;
     const data = await tallyService.getStockItems(company);
     res.json({ success: true, count: data.length, data });
   } catch (err) {
@@ -40,7 +40,7 @@ async function upsertStockItem(req, res, next) {
         error: 'Field "name" is required',
       });
     }
-    const companyName = company || config.tally.companyName;
+    const companyName = req.companyName;
     const result = await tallyService.upsertStockItem(itemData, companyName);
     res.status(result.success ? 200 : 422).json(result);
   } catch (err) {

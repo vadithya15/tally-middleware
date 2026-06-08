@@ -53,7 +53,11 @@ class TallyService {
   /**
    * List all companies currently open in Tally.
    */
-  async getCompanies() {
+  async getCompanies(details = false) {
+    const fetchFields = details
+      ? 'Name,MasterId,MailingName,Address1,Address2,Address3,Country,DataFileName,CurrentDate,CurrencySymbol'
+      : 'Name';
+
     const xml = `<?xml version="1.0" encoding="utf-8"?>
 <ENVELOPE>
   <HEADER>
@@ -71,7 +75,7 @@ class TallyService {
         <TDLMESSAGE>
           <COLLECTION NAME="List of Companies" ISMODIFY="No">
             <TYPE>Company</TYPE>
-            <FETCH>Name</FETCH>
+            <FETCH>${fetchFields}</FETCH>
           </COLLECTION>
         </TDLMESSAGE>
       </TDL>
