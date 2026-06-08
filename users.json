@@ -1,0 +1,36 @@
+{
+  "success": true,
+  "count": 5,
+  "data": [
+    {
+      "NAME": "John Doe",
+      "EMAIL": "john.doe@company.com",
+      "PHONENUMBER": "1234567890",
+      "ADDRESS": "123 Main St, City, State"
+    },
+    {
+      "NAME": "Jane Smith",
+      "EMAIL": "jane.smith@company.com",
+      "PHONENUMBER": "0987654321",
+      "ADDRESS": "456 Elm St, City, State"
+    },
+    {
+      "NAME": "Bob Johnson",
+      "EMAIL": "bob.johnson@company.com",
+      "PHONENUMBER": "1122334455",
+      "ADDRESS": "789 Oak St, City, State"
+    },
+    {
+      "NAME": "Alice Brown",
+      "EMAIL": "alice.brown@company.com",
+      "PHONENUMBER": "5566778899",
+      "ADDRESS": "321 Pine St, City, State"
+    },
+    {
+      "NAME": "Charlie Wilson",
+      "EMAIL": "charlie.wilson@company.com",
+      "PHONENUMBER": "6677889900",
+      "ADDRESS": "654 Maple St, City, State"
+    }
+  ]
+}

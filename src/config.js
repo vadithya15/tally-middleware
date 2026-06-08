@@ -8,8 +8,10 @@ const config = {
   tally: {
     host: process.env.TALLY_HOST || 'http://localhost',
     port: parseInt(process.env.TALLY_PORT, 10) || 9000,
-    timeoutMs: parseInt(process.env.TALLY_TIMEOUT_MS, 10) || 15000,
+    timeoutMs: parseInt(process.env.TALLY_TIMEOUT_MS, 10) || 60000,
     companyName: process.env.TALLY_COMPANY_NAME || '',
+    salesLedgerParent: process.env.TALLY_SALES_LEDGER_PARENT || 'Sales Accounts',
+    gstLedgerParent: process.env.TALLY_GST_LEDGER_PARENT || 'Duties & Taxes',
     get baseUrl() {
       return `${this.host}:${this.port}`;
     },

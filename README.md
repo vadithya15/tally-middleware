@@ -53,6 +53,8 @@ npm run dev
 | `TALLY_PORT` | `9000` | Tally XML server port |
 | `TALLY_TIMEOUT_MS` | `15000` | Request timeout to Tally in ms |
 | `TALLY_COMPANY_NAME` | *(empty)* | Default company name (leave blank = active company) |
+| `TALLY_SALES_LEDGER_PARENT` | `Sales Accounts` | Parent group used when creating the sales ledger for dealer orders |
+| `TALLY_GST_LEDGER_PARENT` | `Duties & Taxes` | Parent group used when creating CGST/SGST ledgers for dealer orders |
 | `API_KEY` | *(empty)* | Shared secret sent in `X-API-Key` header. Empty = auth disabled |
 | `CORS_ORIGINS` | `*` | Comma-separated allowed origins |
 | `LOG_LEVEL` | `info` | `error | warn | info | http | debug` |
@@ -68,11 +70,6 @@ All protected routes require the header:
 X-API-Key: <your-api-key>
 ```
 
-For company-specific requests you can also override the target company with:
-- `X-Tally-Company: <company-name>` header
-- `company` query parameter
-- `company` field in POST body
-
 ### Health / Diagnostics
 
 | Method | URL | Description |
@@ -84,12 +81,7 @@ For company-specific requests you can also override the target company with:
 
 | Method | URL | Description |
 |---|---|---|
-| `GET` | `/api/companies` | List all companies currently available in Tally |
-
-You can fetch basic company names or detailed company information with query params:
-
-- `/api/companies` → returns company names
-- `/api/companies?details=true` → returns expanded company metadata fields
+| `GET` | `/api/companies` | List all open companies |
 
 ### Ledgers
 
@@ -140,6 +132,7 @@ You can fetch basic company names or detailed company information with query par
 |---|---|---|
 | `GET` | `/api/vouchers` | Query vouchers by date range |
 | `POST` | `/api/vouchers` | Create a new voucher |
+| `POST` | `/api/vouchers/v2` | Create a voucher with exact Tally voucher name |
 
 **GET** query params:
 
@@ -159,10 +152,10 @@ You can fetch basic company names or detailed company information with query par
   "narration": "Sale of goods",
   "partyLedger": "ABC Traders",
   "ledgerEntries": [
-    { "ledger": "ABC Traders",   "amount": 5900, "isDr": false },
-    { "ledger": "Sales Account", "amount": 5000, "isDr": true  },
-    { "ledger": "CGST @9%",      "amount":  450, "isDr": true  },
-    { "ledger": "SGST @9%",      "amount":  450, "isDr": true  }
+    { "ledger": "ABC Traders",   "amount": 5900, "isDr": true  },
+    { "ledger": "Sales Account", "amount": 5000, "isDr": false },
+    { "ledger": "CGST @9%",      "amount":  450, "isDr": false },
+    { "ledger": "SGST @9%",      "amount":  450, "isDr": false }
   ],
   "company": "MyCompany"
 }
@@ -170,6 +163,136 @@ You can fetch basic company names or detailed company information with query par
 
 `isDr: true` → Debit entry (positive in Tally AMOUNT convention).
 `isDr: false` → Credit entry (negative).
+
+**POST `/api/vouchers/v2` body (area-specific voucher name):**
+```json
+{
+  "company": "MyCompany",
+  "voucherName": "Hyd Sales",
+  "date": "2026-03-31",
+  "reference": "ORD-HYD-001",
+  "narration": "Hyderabad dealer sale",
+  "partyLedgerName": "ABC Traders",
+  "ledgerEntries": [
+    { "ledgerName": "ABC Traders", "amount": 11800, "side": "debit" },
+    { "ledgerName": "Sales Account", "amount": 10000, "side": "credit" },
+    { "ledgerName": "CGST", "amount": 900, "side": "credit" },
+    { "ledgerName": "SGST", "amount": 900, "side": "credit" }
+  ]
+}
+```
+
+Use `voucherName` exactly as it exists in Tally, such as `Hyd Sales`, `AP Sales`, or another area-specific voucher type. You can use either `side: "debit" | "credit"` or `isDr: true | false` for ledger entries.
+
+---
+
+### Dealer Orders
+
+| Method | URL | Description |
+|---|---|---|
+| `POST` | `/api/orders/dealer-sales` | Create missing ledgers and a balanced dealer sales voucher |
+
+**POST** body:
+```json
+{
+  "company": "MyCompany",
+  "dealer": {
+    "name": "ABC Traders",
+    "parent": "Sundry Debtors",
+    "address": "123 Main St",
+    "openingBalance": 0
+  },
+  "date": "2026-04-07",
+  "orderNumber": "ORD-001",
+  "voucherType": "Sales",
+  "salesLedger": "Sales Account",
+  "salesLedgerParent": "Sales Accounts",
+  "cgstLedger": "CGST",
+  "sgstLedger": "SGST",
+  "gstLedgerParent": "Duties & Taxes",
+  "taxableAmount": 10000,
+  "cgstAmount": 900,
+  "sgstAmount": 900,
+  "totalAmount": 11800,
+  "paidAmount": 5000,
+  "paymentLedger": "Cash",
+  "paymentLedgerParent": "Cash-in-hand"
+}
+```
+
+This endpoint creates the dealer ledger if missing, ensures the sales/GST ledgers exist, then creates a voucher with the dealer debit and sales/GST credits. If `paidAmount` is greater than zero, it also creates a receipt voucher that debits `paymentLedger` and credits the dealer. If your Tally company uses custom group names, set `salesLedgerParent` / `gstLedgerParent` in the request or configure `TALLY_SALES_LEDGER_PARENT` / `TALLY_GST_LEDGER_PARENT` in `.env`.
+
+---
+
+### Dealers
+
+| Method | URL | Description |
+|---|---|---|
+| `GET` | `/api/dealers` | Raw Tally dealer ledgers |
+| `GET` | `/api/dealers/v2` | Simplified dealer list |
+| `GET` | `/api/dealers/summary` | Total dealer sales and pending dues |
+
+**GET `/api/dealers/v2` response:**
+```json
+{
+  "success": true,
+  "count": 1,
+  "dealers": [
+    {
+      "id": "ABC Traders",
+      "name": "ABC Traders",
+      "parent": "Sundry Debtors",
+      "openingBalance": 0,
+      "closingBalance": 5000,
+      "address": "Address line 1, Address line 2",
+      "addressLines": ["Address line 1", "Address line 2"],
+      "email": "",
+      "phone": ""
+    }
+  ]
+}
+```
+
+**GET `/api/dealers/summary` query params:**
+
+| Param | Required | Example |
+|---|---|---|
+| `company` | No | `MyCompany` |
+| `fromDate` | No | `2026-03-31` or `20260331` |
+| `toDate` | No | `2026-03-31` or `20260331` |
+
+**Response:**
+```json
+{
+  "success": true,
+  "company": "MyCompany",
+  "fromDate": "20260331",
+  "toDate": "20260331",
+  "dealerCount": 10,
+  "salesVoucherCount": 3,
+  "totalSalesValue": 25000,
+  "pendingDues": 12000
+}
+```
+
+---
+
+### Day Book
+
+| Method | URL | Description |
+|---|---|---|
+| `GET` | `/api/daybook` | Get the company day book for a date range |
+| `GET` | `/api/daybook/totals` | Get total debits and credits for a date range |
+
+**GET** query params:
+
+| Param | Required | Example |
+|---|---|---|
+| `fromDate` | Yes | `2026-04-01` or `20260401` |
+| `toDate` | Yes | `2026-04-30` or `20260430` |
+| `company` | No | `MyCompany` |
+
+The day book endpoint returns all vouchers in the requested range for the selected company. The totals endpoint fetches detailed voucher ledger entries and derives debit/credit totals from Tally's side markers and signed entry amounts.
 
 ---
 

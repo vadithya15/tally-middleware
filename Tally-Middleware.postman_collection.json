@@ -1,10 +1,49 @@
 {
   "info": {
-    "name": "Tally Middleware",
-    "_postman_id": "tally-middleware-collection-v1",
-    "description": "REST API collection for the Tally Middleware service.\n\nSet the collection variables before running:\n- `baseUrl`  → e.g. http://localhost:3000\n- `apiKey`   → value matching API_KEY in your .env\n- `company`  → your Tally company name (optional)",
+    "name": "Tally Middleware API - Latest",
+    "_postman_id": "tally-middleware-api-latest",
+    "description": "Latest Postman collection for the Tally Middleware REST API. Import this collection and the companion Tally-Middleware.postman_environment.json file, then set baseUrl, apiKey, and company as needed.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Response is JSON', function () {",
+          "  pm.response.to.have.header('Content-Type');",
+          "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+          "});",
+          "",
+          "pm.test('Response has success flag', function () {",
+          "  var json = pm.response.json();",
+          "  pm.expect(json).to.have.property('success');",
+          "});"
+        ]
+      }
+    }
+  ],
   "variable": [
     {
       "key": "baseUrl",
@@ -18,33 +57,96 @@
     },
     {
       "key": "company",
-      "value": "",
-      "type": "string",
-      "description": "Leave empty to use the currently active Tally company"
+      "value": "KRYSTA CROP SOLUTIONS PVT LTD- FY 25-26",
+      "type": "string"
+    },
+    {
+      "key": "fromDate",
+      "value": "2026-04-01",
+      "type": "string"
+    },
+    {
+      "key": "toDate",
+      "value": "2026-04-30",
+      "type": "string"
+    },
+    {
+      "key": "dealerLedger",
+      "value": "Dealer One Ltd",
+      "type": "string"
+    },
+    {
+      "key": "salesLedger",
+      "value": "Sales Account",
+      "type": "string"
+    },
+    {
+      "key": "cashLedger",
+      "value": "Cash",
+      "type": "string"
+    },
+    {
+      "key": "cgstLedger",
+      "value": "CGST",
+      "type": "string"
+    },
+    {
+      "key": "sgstLedger",
+      "value": "SGST",
+      "type": "string"
     }
   ],
   "item": [
     {
-      "name": "Health & Diagnostics",
+      "name": "Health and Diagnostics",
       "item": [
         {
-          "name": "Middleware Health (no auth)",
+          "name": "Middleware Health",
+          "auth": {
+            "type": "noauth"
+          },
           "request": {
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/health",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "health"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
             },
-            "description": "Check that the middleware process itself is running. No X-API-Key required."
+            "description": "Public health check. This endpoint does not require X-API-Key."
           },
           "response": [
             {
               "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "health"
+                  ]
+                }
+              },
               "status": "OK",
               "code": 200,
-              "body": "{\n  \"success\": true,\n  \"message\": \"Tally middleware is running\",\n  \"timestamp\": \"2026-04-07T00:00:00.000Z\"\n}"
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Tally middleware is running\",\n  \"timestamp\": \"2026-05-04T00:00:00.000Z\"\n}"
             }
           ]
         },
@@ -52,32 +154,46 @@
           "name": "Tally Ping",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/tally/ping",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "tally", "ping"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tally",
+                "ping"
+              ]
             },
-            "description": "Verify that Tally ERP is reachable on localhost:9000 from within the VM."
+            "description": "Checks whether the middleware can reach Tally's local HTTP XML API."
           },
           "response": [
             {
               "name": "200 Reachable",
               "status": "OK",
               "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "body": "{\n  \"success\": true,\n  \"reachable\": true,\n  \"message\": \"Tally is reachable\"\n}"
             },
             {
               "name": "503 Unreachable",
               "status": "Service Unavailable",
               "code": 503,
-              "body": "{\n  \"success\": false,\n  \"reachable\": false,\n  \"message\": \"connect ECONNREFUSED 127.0.0.1:9000\"\n}"
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"reachable\": false,\n  \"message\": \"Tally request failed: connect ECONNREFUSED 127.0.0.1:9000\"\n}"
             }
           ]
         }
@@ -87,29 +203,35 @@
       "name": "Companies",
       "item": [
         {
-          "name": "List Companies",
+          "name": "List Open Companies",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/companies",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "companies"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "companies"
+              ]
             },
-            "description": "Returns all companies currently open in Tally."
+            "description": "Returns companies currently open in Tally."
           },
           "response": [
             {
               "name": "200 OK",
               "status": "OK",
               "code": 200,
-              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"data\": [\n    { \"NAME\": \"My Company\" }\n  ]\n}"
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"data\": [\n    {\n      \"NAME\": \"KRYSTA CROP SOLUTIONS PVT LTD- FY 25-26\"\n    }\n  ]\n}"
             }
           ]
         }
@@ -119,49 +241,50 @@
       "name": "Ledgers",
       "item": [
         {
-          "name": "Get All Ledgers",
+          "name": "List Ledgers",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/ledgers?company={{company}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "ledgers"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ledgers"
+              ],
               "query": [
                 {
                   "key": "company",
                   "value": "{{company}}",
-                  "description": "Optional – override the default company"
+                  "description": "Optional. Leave blank to use the configured/default Tally company."
                 }
               ]
             },
-            "description": "Fetch all ledgers from Tally."
+            "description": "Fetches all ledgers from Tally."
           },
           "response": [
             {
               "name": "200 OK",
               "status": "OK",
               "code": 200,
-              "body": "{\n  \"success\": true,\n  \"count\": 2,\n  \"data\": [\n    {\n      \"NAME\": \"Cash\",\n      \"PARENT\": \"Cash-in-Hand\",\n      \"OPENINGBALANCE\": 0,\n      \"CLOSINGBALANCE\": 12500\n    },\n    {\n      \"NAME\": \"ABC Traders\",\n      \"PARENT\": \"Sundry Debtors\",\n      \"OPENINGBALANCE\": 5000,\n      \"CLOSINGBALANCE\": 10900\n    }\n  ]\n}"
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"count\": 2,\n  \"data\": [\n    {\n      \"NAME\": \"Dealer One Ltd\",\n      \"PARENT\": \"Sundry Debtors\",\n      \"OPENINGBALANCE\": 50000,\n      \"CLOSINGBALANCE\": 45000\n    },\n    {\n      \"NAME\": \"Sales Account\",\n      \"PARENT\": \"Sales Accounts\"\n    }\n  ]\n}"
             }
           ]
         },
         {
-          "name": "Create / Alter Ledger",
+          "name": "Create or Alter Ledger",
           "request": {
             "method": "POST",
             "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json",
@@ -170,29 +293,50 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"ABC Traders\",\n  \"parent\": \"Sundry Debtors\",\n  \"openingBalance\": 5000,\n  \"creditLimitAmount\": 10000,\n  \"address\": \"123 Main Street, Chennai\",\n  \"company\": \"\"\n}",
+              "raw": "{\n  \"name\": \"New Dealer Test\",\n  \"parent\": \"Sundry Debtors\",\n  \"openingBalance\": 0,\n  \"creditLimitAmount\": 10000,\n  \"address\": \"Test address\",\n  \"company\": \"{{company}}\"\n}",
               "options": {
-                "raw": { "language": "json" }
+                "raw": {
+                  "language": "json"
+                }
               }
             },
             "url": {
               "raw": "{{baseUrl}}/api/ledgers",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "ledgers"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ledgers"
+              ]
             },
-            "description": "Create a new ledger or alter an existing one in Tally.\n\n**Required fields:** `name`, `parent`"
+            "description": "Creates or alters a Tally ledger. Required fields: name, parent."
           },
           "response": [
             {
-              "name": "200 Created",
+              "name": "200 Imported",
               "status": "OK",
               "code": 200,
-              "body": "{\n  \"success\": true,\n  \"created\": 1,\n  \"altered\": 0,\n  \"deleted\": 0,\n  \"errors\": 0,\n  \"message\": \"\"\n}"
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"created\": 1,\n  \"altered\": 0,\n  \"deleted\": 0,\n  \"errors\": 0,\n  \"message\": \"1 created, 0 altered, 0 errors\"\n}"
             },
             {
-              "name": "400 Validation Error",
+              "name": "400 Missing Fields",
               "status": "Bad Request",
               "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "body": "{\n  \"success\": false,\n  \"error\": \"Fields \\\"name\\\" and \\\"parent\\\" are required\"\n}"
             }
           ]
@@ -203,49 +347,50 @@
       "name": "Stock Items",
       "item": [
         {
-          "name": "Get All Stock Items",
+          "name": "List Stock Items",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/stock?company={{company}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "stock"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stock"
+              ],
               "query": [
                 {
                   "key": "company",
                   "value": "{{company}}",
-                  "description": "Optional"
+                  "description": "Optional. Leave blank to use the configured/default Tally company."
                 }
               ]
             },
-            "description": "Fetch all stock items from Tally."
+            "description": "Fetches stock items from Tally."
           },
           "response": [
             {
               "name": "200 OK",
               "status": "OK",
               "code": 200,
-              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"data\": [\n    {\n      \"NAME\": \"Widget A\",\n      \"PARENT\": \"All Items\",\n      \"BASEUNITS\": \"Nos\",\n      \"CLOSINGBALANCE\": 100,\n      \"CLOSINGRATE\": 25.5,\n      \"CLOSINGVALUE\": 2550\n    }\n  ]\n}"
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"data\": [\n    {\n      \"NAME\": \"Sample Product\",\n      \"PARENT\": \"All Items\",\n      \"BASEUNITS\": \"Nos\",\n      \"CLOSINGBALANCE\": 100\n    }\n  ]\n}"
             }
           ]
         },
         {
-          "name": "Create / Alter Stock Item",
+          "name": "Create or Alter Stock Item",
           "request": {
             "method": "POST",
             "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json",
@@ -254,24 +399,105 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Widget A\",\n  \"parent\": \"All Items\",\n  \"category\": \"Components\",\n  \"baseUnits\": \"Nos\",\n  \"openingBalance\": 100,\n  \"openingRate\": 25.50,\n  \"company\": \"\"\n}",
+              "raw": "{\n  \"name\": \"Sample Product Test\",\n  \"parent\": \"All Items\",\n  \"category\": \"Crop Inputs\",\n  \"baseUnits\": \"Nos\",\n  \"openingBalance\": 100,\n  \"openingRate\": 25.5,\n  \"company\": \"{{company}}\"\n}",
               "options": {
-                "raw": { "language": "json" }
+                "raw": {
+                  "language": "json"
+                }
               }
             },
             "url": {
               "raw": "{{baseUrl}}/api/stock",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "stock"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stock"
+              ]
             },
-            "description": "Create a new stock item or alter an existing one.\n\n**Required field:** `name`"
+            "description": "Creates or alters a stock item. Required field: name."
           },
           "response": [
             {
-              "name": "200 Created",
+              "name": "200 Imported",
               "status": "OK",
               "code": 200,
-              "body": "{\n  \"success\": true,\n  \"created\": 1,\n  \"altered\": 0,\n  \"deleted\": 0,\n  \"errors\": 0,\n  \"message\": \"\"\n}"
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"created\": 1,\n  \"altered\": 0,\n  \"deleted\": 0,\n  \"errors\": 0,\n  \"message\": \"1 created, 0 altered, 0 errors\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Dealer Sales Order Voucher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company\": \"{{company}}\",\n  \"dealer\": {\n    \"name\": \"{{dealerLedger}}\",\n    \"parent\": \"Sundry Debtors\",\n    \"address\": \"Dealer billing address\",\n    \"openingBalance\": 0\n  },\n  \"date\": \"2026-04-27\",\n  \"orderNumber\": \"ORD-POSTMAN-001\",\n  \"voucherType\": \"Sales\",\n  \"salesLedger\": \"{{salesLedger}}\",\n  \"salesLedgerParent\": \"Sales Accounts\",\n  \"cgstLedger\": \"{{cgstLedger}}\",\n  \"sgstLedger\": \"{{sgstLedger}}\",\n  \"gstLedgerParent\": \"Duties & Taxes\",\n  \"taxableAmount\": 10000,\n  \"cgstAmount\": 900,\n  \"sgstAmount\": 900,\n  \"totalAmount\": 11800,\n  \"createMissingLedgers\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/dealer-sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "dealer-sales"
+              ]
+            },
+            "description": "Creates missing dealer/sales/GST ledgers and then creates a balanced dealer sales voucher. Dealer is debit; sales and GST ledgers are credit."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"company\": \"KRYSTA CROP SOLUTIONS PVT LTD- FY 25-26\",\n  \"dealer\": \"Dealer One Ltd\",\n  \"voucher\": {\n    \"voucherType\": \"Sales\",\n    \"date\": \"2026-04-27\",\n    \"refNumber\": \"ORD-POSTMAN-001\",\n    \"partyLedger\": \"Dealer One Ltd\",\n    \"ledgerEntries\": [\n      { \"ledger\": \"Dealer One Ltd\", \"amount\": 11800, \"isDr\": true },\n      { \"ledger\": \"Sales Account\", \"amount\": 10000, \"isDr\": false },\n      { \"ledger\": \"CGST\", \"amount\": 900, \"isDr\": false },\n      { \"ledger\": \"SGST\", \"amount\": 900, \"isDr\": false }\n    ]\n  },\n  \"totals\": {\n    \"debitTotal\": 11800,\n    \"creditTotal\": 11800,\n    \"taxableAmount\": 10000,\n    \"cgstAmount\": 900,\n    \"sgstAmount\": 900,\n    \"totalAmount\": 11800\n  },\n  \"ledgers\": [],\n  \"tally\": {\n    \"success\": true,\n    \"created\": 1,\n    \"altered\": 0,\n    \"errors\": 0\n  }\n}"
+            },
+            {
+              "name": "400 Invalid Totals",
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": \"totalAmount (11800) must equal taxableAmount + cgstAmount + sgstAmount (11800)\"\n}"
             }
           ]
         }
@@ -281,56 +507,69 @@
       "name": "Vouchers",
       "item": [
         {
-          "name": "Get Vouchers (by date range)",
+          "name": "List Vouchers by Date Range",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/vouchers?fromDate=2026-04-01&toDate=2026-04-30&voucherType=Sales&company={{company}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "vouchers"],
+              "raw": "{{baseUrl}}/api/vouchers?fromDate={{fromDate}}&toDate={{toDate}}&voucherType=Sales&company={{company}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vouchers"
+              ],
               "query": [
                 {
                   "key": "fromDate",
-                  "value": "2026-04-01",
-                  "description": "YYYY-MM-DD or YYYYMMDD (required)"
+                  "value": "{{fromDate}}",
+                  "description": "Required. YYYY-MM-DD or YYYYMMDD."
                 },
                 {
                   "key": "toDate",
-                  "value": "2026-04-30",
-                  "description": "YYYY-MM-DD or YYYYMMDD (required)"
+                  "value": "{{toDate}}",
+                  "description": "Required. YYYY-MM-DD or YYYYMMDD."
                 },
                 {
                   "key": "voucherType",
                   "value": "Sales",
-                  "description": "Optional: Sales | Purchase | Payment | Receipt | Journal"
+                  "description": "Optional. Example: Sales, Purchase, Payment, Receipt, Journal."
                 },
                 {
                   "key": "company",
                   "value": "{{company}}",
-                  "description": "Optional"
+                  "description": "Optional. Leave blank to use the configured/default Tally company."
                 }
               ]
             },
-            "description": "Retrieve vouchers within a date range. Filter by voucher type optionally."
+            "description": "Fetches vouchers within a date range, optionally filtered by voucher type."
           },
           "response": [
             {
               "name": "200 OK",
               "status": "OK",
               "code": 200,
-              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"data\": [\n    {\n      \"DATE\": \"20260407\",\n      \"VOUCHERTYPENAME\": \"Sales\",\n      \"VOUCHERNUMBER\": \"INV-001\",\n      \"PARTYLEDGERNAME\": \"ABC Traders\",\n      \"AMOUNT\": -5900,\n      \"NARRATION\": \"Sale of goods\"\n    }\n  ]\n}"
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"data\": [\n    {\n      \"DATE\": \"20260427\",\n      \"VOUCHERTYPENAME\": \"Sales\",\n      \"VOUCHERNUMBER\": \"INV-001-FIXED\"\n    }\n  ]\n}"
             },
             {
-              "name": "400 Missing date params",
+              "name": "400 Missing Dates",
               "status": "Bad Request",
               "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "body": "{\n  \"success\": false,\n  \"error\": \"Query params \\\"fromDate\\\" and \\\"toDate\\\" are required (YYYYMMDD)\"\n}"
             }
           ]
@@ -341,11 +580,6 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
-              {
                 "key": "Content-Type",
                 "value": "application/json",
                 "type": "text"
@@ -353,37 +587,59 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"voucherType\": \"Sales\",\n  \"date\": \"2026-04-07\",\n  \"refNumber\": \"INV-001\",\n  \"narration\": \"Sale of goods\",\n  \"partyLedger\": \"ABC Traders\",\n  \"ledgerEntries\": [\n    { \"ledger\": \"ABC Traders\",   \"amount\": 5900, \"isDr\": false },\n    { \"ledger\": \"Sales Account\", \"amount\": 5000, \"isDr\": true  },\n    { \"ledger\": \"CGST @9%\",      \"amount\":  450, \"isDr\": true  },\n    { \"ledger\": \"SGST @9%\",      \"amount\":  450, \"isDr\": true  }\n  ],\n  \"company\": \"\"\n}",
+              "raw": "{\n  \"voucherType\": \"Sales\",\n  \"date\": \"2026-04-27\",\n  \"refNumber\": \"INV-POSTMAN-001\",\n  \"narration\": \"Postman test sales voucher\",\n  \"partyLedger\": \"{{dealerLedger}}\",\n  \"ledgerEntries\": [\n    {\n      \"ledger\": \"{{dealerLedger}}\",\n      \"amount\": 5900,\n      \"isDr\": true\n    },\n    {\n      \"ledger\": \"{{salesLedger}}\",\n      \"amount\": 5000,\n      \"isDr\": false\n    },\n    {\n      \"ledger\": \"{{cgstLedger}}\",\n      \"amount\": 450,\n      \"isDr\": false\n    },\n    {\n      \"ledger\": \"{{sgstLedger}}\",\n      \"amount\": 450,\n      \"isDr\": false\n    }\n  ],\n  \"company\": \"{{company}}\"\n}",
               "options": {
-                "raw": { "language": "json" }
+                "raw": {
+                  "language": "json"
+                }
               }
             },
             "url": {
               "raw": "{{baseUrl}}/api/vouchers",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "vouchers"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vouchers"
+              ]
             },
-            "description": "Create a Sales voucher.\n\n`isDr: true` = Debit side, `isDr: false` = Credit side.\n\nThe ledger entries must balance (sum of Dr = sum of Cr)."
+            "description": "Creates a Sales voucher using the fixed DESC/TDL import XML structure."
           },
           "response": [
             {
-              "name": "201 Created",
+              "name": "201 Imported",
               "status": "Created",
               "code": 201,
-              "body": "{\n  \"success\": true,\n  \"created\": 1,\n  \"altered\": 0,\n  \"deleted\": 0,\n  \"errors\": 0,\n  \"message\": \"\"\n}"
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"created\": 1,\n  \"altered\": 0,\n  \"deleted\": 0,\n  \"errors\": 0,\n  \"message\": \"1 created, 0 altered, 0 errors\"\n}"
+            },
+            {
+              "name": "422 Tally Import Failed",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"created\": 0,\n  \"altered\": 0,\n  \"deleted\": 0,\n  \"errors\": 1,\n  \"message\": \"Tally import failed\"\n}"
             }
           ]
         },
         {
-          "name": "Create Purchase Voucher",
+          "name": "Create Voucher V2 - Area Voucher Name",
           "request": {
             "method": "POST",
             "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json",
@@ -392,49 +648,41 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"voucherType\": \"Purchase\",\n  \"date\": \"2026-04-07\",\n  \"refNumber\": \"PO-001\",\n  \"narration\": \"Purchase of raw materials\",\n  \"partyLedger\": \"XYZ Suppliers\",\n  \"ledgerEntries\": [\n    { \"ledger\": \"XYZ Suppliers\",      \"amount\": 11800, \"isDr\": true  },\n    { \"ledger\": \"Purchase Account\",   \"amount\": 10000, \"isDr\": false },\n    { \"ledger\": \"Input CGST @9%\",     \"amount\":   900, \"isDr\": false },\n    { \"ledger\": \"Input SGST @9%\",     \"amount\":   900, \"isDr\": false }\n  ],\n  \"company\": \"\"\n}",
+              "raw": "{\n  \"company\": \"{{company}}\",\n  \"voucherName\": \"Hyd Sales\",\n  \"date\": \"2026-03-31\",\n  \"reference\": \"ORD-HYD-POSTMAN-001\",\n  \"narration\": \"Postman test using area-specific voucher name\",\n  \"partyLedgerName\": \"{{dealerLedger}}\",\n  \"ledgerEntries\": [\n    {\n      \"ledgerName\": \"{{dealerLedger}}\",\n      \"amount\": 11800,\n      \"side\": \"debit\"\n    },\n    {\n      \"ledgerName\": \"{{salesLedger}}\",\n      \"amount\": 10000,\n      \"side\": \"credit\"\n    },\n    {\n      \"ledgerName\": \"{{cgstLedger}}\",\n      \"amount\": 900,\n      \"side\": \"credit\"\n    },\n    {\n      \"ledgerName\": \"{{sgstLedger}}\",\n      \"amount\": 900,\n      \"side\": \"credit\"\n    }\n  ]\n}",
               "options": {
-                "raw": { "language": "json" }
+                "raw": {
+                  "language": "json"
+                }
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/vouchers",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "vouchers"]
+              "raw": "{{baseUrl}}/api/vouchers/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vouchers",
+                "v2"
+              ]
             },
-            "description": "Create a Purchase voucher."
-          }
-        },
-        {
-          "name": "Create Payment Voucher",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"voucherType\": \"Payment\",\n  \"date\": \"2026-04-07\",\n  \"refNumber\": \"PAY-001\",\n  \"narration\": \"Payment to XYZ Suppliers\",\n  \"partyLedger\": \"XYZ Suppliers\",\n  \"ledgerEntries\": [\n    { \"ledger\": \"XYZ Suppliers\", \"amount\": 11800, \"isDr\": false },\n    { \"ledger\": \"Bank Account\",  \"amount\": 11800, \"isDr\": true  }\n  ],\n  \"company\": \"\"\n}",
-              "options": {
-                "raw": { "language": "json" }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/vouchers",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "vouchers"]
-            },
-            "description": "Create a Payment voucher (Bank/Cash payment to a party)."
-          }
+            "description": "Creates a voucher using the exact Tally voucher name supplied in voucherName, such as Hyd Sales or AP Sales."
+          },
+          "response": [
+            {
+              "name": "201 Imported",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"company\": \"KRYSTA CROP SOLUTIONS PVT LTD- FY 25-26\",\n  \"voucher\": {\n    \"voucherName\": \"Hyd Sales\",\n    \"date\": \"2026-03-31\",\n    \"reference\": \"ORD-HYD-POSTMAN-001\",\n    \"voucherNumber\": \"\",\n    \"partyLedger\": \"Dealer One Ltd\",\n    \"ledgerEntries\": [\n      { \"ledger\": \"Dealer One Ltd\", \"amount\": 11800, \"isDr\": true },\n      { \"ledger\": \"Sales Account\", \"amount\": 10000, \"isDr\": false },\n      { \"ledger\": \"CGST\", \"amount\": 900, \"isDr\": false },\n      { \"ledger\": \"SGST\", \"amount\": 900, \"isDr\": false }\n    ]\n  },\n  \"totals\": {\n    \"debitTotal\": 11800,\n    \"creditTotal\": 11800\n  },\n  \"tally\": {\n    \"success\": true,\n    \"created\": 1,\n    \"altered\": 0,\n    \"errors\": 0,\n    \"exceptions\": 0\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Create Receipt Voucher",
@@ -442,10 +690,39 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
+                "key": "Content-Type",
+                "value": "application/json",
                 "type": "text"
-              },
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voucherType\": \"Receipt\",\n  \"date\": \"2026-04-27\",\n  \"refNumber\": \"REC-POSTMAN-001\",\n  \"narration\": \"Postman test receipt voucher\",\n  \"partyLedger\": \"{{dealerLedger}}\",\n  \"ledgerEntries\": [\n    {\n      \"ledger\": \"{{cashLedger}}\",\n      \"amount\": 2000,\n      \"isDr\": true\n    },\n    {\n      \"ledger\": \"{{dealerLedger}}\",\n      \"amount\": 2000,\n      \"isDr\": false\n    }\n  ],\n  \"company\": \"{{company}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vouchers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vouchers"
+              ]
+            },
+            "description": "Creates a Receipt voucher for money received from a dealer."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Payment Voucher",
+          "request": {
+            "method": "POST",
+            "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json",
@@ -454,18 +731,26 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"voucherType\": \"Receipt\",\n  \"date\": \"2026-04-07\",\n  \"refNumber\": \"REC-001\",\n  \"narration\": \"Receipt from ABC Traders\",\n  \"partyLedger\": \"ABC Traders\",\n  \"ledgerEntries\": [\n    { \"ledger\": \"Bank Account\",  \"amount\": 5900, \"isDr\": false },\n    { \"ledger\": \"ABC Traders\",   \"amount\": 5900, \"isDr\": true  }\n  ],\n  \"company\": \"\"\n}",
+              "raw": "{\n  \"voucherType\": \"Payment\",\n  \"date\": \"2026-04-27\",\n  \"refNumber\": \"PAY-POSTMAN-001\",\n  \"narration\": \"Postman test payment voucher\",\n  \"partyLedger\": \"{{dealerLedger}}\",\n  \"ledgerEntries\": [\n    {\n      \"ledger\": \"{{dealerLedger}}\",\n      \"amount\": 2000,\n      \"isDr\": true\n    },\n    {\n      \"ledger\": \"{{cashLedger}}\",\n      \"amount\": 2000,\n      \"isDr\": false\n    }\n  ],\n  \"company\": \"{{company}}\"\n}",
               "options": {
-                "raw": { "language": "json" }
+                "raw": {
+                  "language": "json"
+                }
               }
             },
             "url": {
               "raw": "{{baseUrl}}/api/vouchers",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "vouchers"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vouchers"
+              ]
             },
-            "description": "Create a Receipt voucher (money received from a party)."
-          }
+            "description": "Creates a Payment voucher."
+          },
+          "response": []
         },
         {
           "name": "Create Journal Voucher",
@@ -473,11 +758,6 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
-              {
                 "key": "Content-Type",
                 "value": "application/json",
                 "type": "text"
@@ -485,18 +765,340 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"voucherType\": \"Journal\",\n  \"date\": \"2026-04-07\",\n  \"refNumber\": \"JV-001\",\n  \"narration\": \"Depreciation entry\",\n  \"partyLedger\": \"\",\n  \"ledgerEntries\": [\n    { \"ledger\": \"Depreciation Account\", \"amount\": 2000, \"isDr\": true  },\n    { \"ledger\": \"Fixed Assets\",         \"amount\": 2000, \"isDr\": false }\n  ],\n  \"company\": \"\"\n}",
+              "raw": "{\n  \"voucherType\": \"Journal\",\n  \"date\": \"2026-04-27\",\n  \"refNumber\": \"JV-POSTMAN-001\",\n  \"narration\": \"Postman test journal voucher\",\n  \"partyLedger\": \"\",\n  \"ledgerEntries\": [\n    {\n      \"ledger\": \"Depreciation Account\",\n      \"amount\": 2000,\n      \"isDr\": true\n    },\n    {\n      \"ledger\": \"Fixed Assets\",\n      \"amount\": 2000,\n      \"isDr\": false\n    }\n  ],\n  \"company\": \"{{company}}\"\n}",
               "options": {
-                "raw": { "language": "json" }
+                "raw": {
+                  "language": "json"
+                }
               }
             },
             "url": {
               "raw": "{{baseUrl}}/api/vouchers",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "vouchers"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vouchers"
+              ]
             },
-            "description": "Create a Journal voucher for adjustment/correction entries."
-          }
+            "description": "Creates a Journal voucher."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Day Book",
+      "item": [
+        {
+          "name": "Get Debit Credit Totals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/daybook/totals?fromDate={{fromDate}}&toDate={{toDate}}&company={{company}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "daybook",
+                "totals"
+              ],
+              "query": [
+                {
+                  "key": "fromDate",
+                  "value": "{{fromDate}}",
+                  "description": "Required. YYYY-MM-DD or YYYYMMDD."
+                },
+                {
+                  "key": "toDate",
+                  "value": "{{toDate}}",
+                  "description": "Required. YYYY-MM-DD or YYYYMMDD."
+                },
+                {
+                  "key": "company",
+                  "value": "{{company}}",
+                  "description": "Optional. Leave blank to use the configured/default Tally company."
+                }
+              ]
+            },
+            "description": "Fetches detailed Day Book voucher entries and returns total debit and credit amounts for the company/date range."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"company\": \"KRYSTA CROP SOLUTIONS PVT LTD- FY 25-26\",\n  \"fromDate\": \"20260401\",\n  \"toDate\": \"20260430\",\n  \"voucherCount\": 2,\n  \"entryCount\": 4,\n  \"debitTotal\": 7900,\n  \"creditTotal\": 7900,\n  \"netDifference\": 0,\n  \"byVoucherType\": {\n    \"Sales\": {\n      \"voucherCount\": 1,\n      \"entryCount\": 2,\n      \"debitTotal\": 5900,\n      \"creditTotal\": 5900,\n      \"netDifference\": 0\n    }\n  },\n  \"skippedEntries\": []\n}"
+            },
+            {
+              "name": "400 Missing Dates",
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Query params \\\"fromDate\\\" and \\\"toDate\\\" are required (YYYYMMDD)\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Company Day Book",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/daybook?fromDate={{fromDate}}&toDate={{toDate}}&company={{company}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "daybook"
+              ],
+              "query": [
+                {
+                  "key": "fromDate",
+                  "value": "{{fromDate}}",
+                  "description": "Required. YYYY-MM-DD or YYYYMMDD."
+                },
+                {
+                  "key": "toDate",
+                  "value": "{{toDate}}",
+                  "description": "Required. YYYY-MM-DD or YYYYMMDD."
+                },
+                {
+                  "key": "company",
+                  "value": "{{company}}",
+                  "description": "Optional. Leave blank to use the configured/default Tally company."
+                }
+              ]
+            },
+            "description": "Fetches the Day Book for a company by returning all vouchers in the requested date range."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"count\": 2,\n  \"data\": [\n    {\n      \"DATE\": \"20260427\",\n      \"VOUCHERTYPENAME\": \"Sales\",\n      \"VOUCHERNUMBER\": \"INV-001-FIXED\"\n    },\n    {\n      \"DATE\": \"20260427\",\n      \"VOUCHERTYPENAME\": \"Receipt\",\n      \"VOUCHERNUMBER\": \"PAY-001-FIXED\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Missing Dates",
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": \"Query params \\\"fromDate\\\" and \\\"toDate\\\" are required (YYYYMMDD)\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?company={{company}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "company",
+                  "value": "{{company}}",
+                  "description": "Optional. Leave blank to use the configured/default Tally company."
+                }
+              ]
+            },
+            "description": "Fetches Tally users/sales officers."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"data\": [\n    {\n      \"NAME\": \"John Doe\",\n      \"EMAIL\": \"john.doe@company.com\",\n      \"PHONENUMBER\": \"1234567890\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dealers",
+      "item": [
+        {
+          "name": "List Dealers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dealers?company={{company}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dealers"
+              ],
+              "query": [
+                {
+                  "key": "company",
+                  "value": "{{company}}",
+                  "description": "Optional. Leave blank to use the configured/default Tally company."
+                }
+              ]
+            },
+            "description": "Fetches ledgers whose parent is Sundry Debtors."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"count\": 3,\n  \"data\": [\n    {\n      \"NAME\": \"Dealer One Ltd\",\n      \"PARENT\": \"Sundry Debtors\",\n      \"OPENINGBALANCE\": 50000,\n      \"CLOSINGBALANCE\": 45000,\n      \"ADDRESS\": \"111 Dealer Rd, City, State\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Dealers V2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dealers/v2?company={{company}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dealers",
+                "v2"
+              ],
+              "query": [
+                {
+                  "key": "company",
+                  "value": "{{company}}",
+                  "description": "Optional. Leave blank to use the configured/default Tally company."
+                }
+              ]
+            },
+            "description": "Fetches dealers as a simplified list for app/frontend consumption."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"dealers\": [\n    {\n      \"id\": \"Dealer One Ltd\",\n      \"name\": \"Dealer One Ltd\",\n      \"parent\": \"Sundry Debtors\",\n      \"openingBalance\": 50000,\n      \"closingBalance\": 45000,\n      \"address\": \"111 Dealer Rd, City, State\",\n      \"addressLines\": [\n        \"111 Dealer Rd\",\n        \"City, State\"\n      ],\n      \"email\": \"\",\n      \"phone\": \"\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Dealer Sales Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dealers/summary?company={{company}}&fromDate=20260331&toDate=20260331",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dealers",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "company",
+                  "value": "{{company}}",
+                  "description": "Optional. Leave blank to use the configured/default Tally company."
+                },
+                {
+                  "key": "fromDate",
+                  "value": "20260331",
+                  "description": "Optional start date. Use YYYYMMDD or YYYY-MM-DD."
+                },
+                {
+                  "key": "toDate",
+                  "value": "20260331",
+                  "description": "Optional end date. Use YYYYMMDD or YYYY-MM-DD."
+                }
+              ]
+            },
+            "description": "Returns total Sales voucher value for dealer parties and total pending dues across all dealers."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"company\": \"KRYSTA CROP SOLUTIONS PVT LTD- FY 25-26\",\n  \"fromDate\": \"20260331\",\n  \"toDate\": \"20260331\",\n  \"dealerCount\": 10,\n  \"salesVoucherCount\": 3,\n  \"totalSalesValue\": 25000,\n  \"pendingDues\": 12000\n}"
+            }
+          ]
         }
       ]
     },
@@ -504,49 +1106,70 @@
       "name": "Error Cases",
       "item": [
         {
-          "name": "401 – Missing API Key",
+          "name": "Unauthorized Without API Key",
+          "auth": {
+            "type": "noauth"
+          },
           "request": {
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/ledgers",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "ledgers"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ledgers"
+              ]
             },
-            "description": "Calling a protected route without the X-API-Key header should return 401."
+            "description": "Protected routes return 401 when API_KEY is configured and X-API-Key is missing or invalid."
           },
           "response": [
             {
               "name": "401 Unauthorized",
               "status": "Unauthorized",
               "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "body": "{\n  \"success\": false,\n  \"error\": \"Unauthorized: invalid or missing X-API-Key header\"\n}"
             }
           ]
         },
         {
-          "name": "404 – Unknown Route",
+          "name": "Unknown Route",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/does-not-exist",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "does-not-exist"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "does-not-exist"
+              ]
             },
-            "description": "Should return 404 with a descriptive message."
+            "description": "Verifies the central 404 handler."
           },
           "response": [
             {
               "name": "404 Not Found",
               "status": "Not Found",
               "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
               "body": "{\n  \"success\": false,\n  \"error\": \"Route not found: GET /api/does-not-exist\"\n}"
             }
           ]

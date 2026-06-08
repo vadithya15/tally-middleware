@@ -1,0 +1,33 @@
+{
+  "success": true,
+  "count": 3,
+  "data": [
+    {
+      "NAME": "Dealer One Ltd",
+      "PARENT": "Sundry Debtors",
+      "OPENINGBALANCE": 50000,
+      "CLOSINGBALANCE": 45000,
+      "ADDRESS": "111 Dealer Rd, City, State",
+      "EMAIL": "contact@dealerone.com",
+      "PHONENUMBER": "1112223333"
+    },
+    {
+      "NAME": "Dealer Two Corp",
+      "PARENT": "Sundry Debtors",
+      "OPENINGBALANCE": 75000,
+      "CLOSINGBALANCE": 72000,
+      "ADDRESS": "222 Dealer Ave, City, State",
+      "EMAIL": "info@dealertwo.com",
+      "PHONENUMBER": "4445556666"
+    },
+    {
+      "NAME": "Dealer Three Inc",
+      "PARENT": "Sundry Debtors",
+      "OPENINGBALANCE": 30000,
+      "CLOSINGBALANCE": 28000,
+      "ADDRESS": "333 Dealer Blvd, City, State",
+      "EMAIL": "sales@dealerthree.com",
+      "PHONENUMBER": "7778889999"
+    }
+  ]
+}

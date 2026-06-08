@@ -1,7 +1,7 @@
 'use strict';
 
 const { Router } = require('express');
-const { getVouchers, createVoucher } = require('../controllers/voucherController');
+const { getVouchers, createVoucher, createVoucherV2 } = require('../controllers/voucherController');
 
 const router = Router();
 
@@ -10,6 +10,7 @@ const router = Router();
  * POST /api/vouchers   – create a new voucher
  */
 router.get('/', getVouchers);
+router.post('/v2', createVoucherV2);
 router.post('/', createVoucher);
 
 module.exports = router;

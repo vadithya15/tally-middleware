@@ -44,10 +44,7 @@ function wrapImportEnvelope(bodyXml, company = '') {
   return `<?xml version="1.0" encoding="utf-8"?>
 <ENVELOPE>
   <HEADER>
-    <VERSION>1</VERSION>
-    <TALLYREQUEST>Import</TALLYREQUEST>
-    <TYPE>Data</TYPE>
-    <ID>All Masters</ID>
+    <TALLYREQUEST>Import Data</TALLYREQUEST>
   </HEADER>
   <BODY>
     ${companyTag}
@@ -77,7 +74,15 @@ function esc(value) {
  * @returns {string}
  */
 function toTallyDate(date) {
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return date.replace(/-/g, '');
+  }
+
   const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) {
+    throw new Error(`Invalid date: ${date}`);
+  }
+
   const yy = d.getFullYear();
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');

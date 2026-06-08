@@ -7,7 +7,7 @@ const logger = require('./logger');
  */
 // eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
-  logger.error(err);
+  logger.error(`[ErrorHandler] ${req.method} ${req.path} - ${err.message}`);
 
   const status = err.status || err.statusCode || 500;
   const message =
@@ -25,6 +25,7 @@ function errorHandler(err, req, res, next) {
  * 404 handler – register just before errorHandler.
  */
 function notFoundHandler(req, res) {
+  logger.warn(`[404] Route not found: ${req.method} ${req.originalUrl}`);
   res.status(404).json({
     success: false,
     error: `Route not found: ${req.method} ${req.originalUrl}`,
